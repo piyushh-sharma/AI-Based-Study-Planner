@@ -1,0 +1,77 @@
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+
+const Login = () => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError(null);
+
+    try {
+      const response = await fetch('http://localhost:5000/api/v1/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        localStorage.setItem('token', data.data.token);
+        localStorage.setItem('userName', data.data.name);
+        navigate('/');
+      } else {
+        setError(data.error || 'Login failed');
+      }
+    } catch (err) {
+      setError('Server error. Please try again later.');
+    }
+  };
+
+  return (
+    <div className="flex justify-center items-center min-h-[80vh]">
+      <div className="card w-full max-w-md">
+        <h2 className="text-3xl font-bold mb-6 text-center text-primary-500">Welcome Back</h2>
+        {error && <div className="bg-red-500/20 border border-red-500 text-red-100 p-3 rounded mb-4">{error}</div>}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-gray-400 mb-1">Email Address</label>
+            <input
+              type="email"
+              className="input-field"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              placeholder="Enter your email"
+            />
+          </div>
+          <div>
+            <label className="block text-gray-400 mb-1">Password</label>
+            <input
+              type="password"
+              className="input-field"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              placeholder="Enter your password"
+            />
+          </div>
+          <button type="submit" className="btn-primary w-full mt-6">
+            Login
+          </button>
+        </form>
+        <p className="mt-4 text-center text-gray-400">
+          Don't have an account? <Link to="/register" className="text-primary-500 hover:underline">Register</Link>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default Login;
